@@ -2122,7 +2122,7 @@
     <div class="ritual-container">
       <div class="ritual-inner">
         <div class="ritual-subtabs">
-          <button class="ritual-sub-btn active" id="rSubPrayers" onclick="switchRitualSubTab('prayers')">📜 7 Mẫu Văn Khấn Tộc Họ</button>
+          <button class="ritual-sub-btn active" id="rSubPrayers" onclick="switchRitualSubTab('prayers')">📜 17 Mẫu Văn Khấn Tộc Họ</button>
           <button class="ritual-sub-btn" id="rSubCalendar" onclick="switchRitualSubTab('calendar')">📅 Chuyển Đổi Lịch Âm Dương & Can Chi</button>
           <button class="ritual-sub-btn" id="rSubAnniv" onclick="switchRitualSubTab('anniv')">🕯️ Lịch Giỗ Kỵ & Lễ Tộc TRẦN</button>
         </div>
@@ -6264,6 +6264,8 @@
     let supabaseConfig = JSON.parse(localStorage.getItem(STORAGE_KEYS.SUPABASE) || '{"url":"","anonKey":""}');
     let currentSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.SESSION) || "null");
     let supabaseClient = null;
+    let giaphaRealtimeChannel = null;
+    let isApplyingRemoteUpdate = false;
 
     const savedMembers = localStorage.getItem(STORAGE_KEYS.MEMBERS);
     if (savedMembers) {
@@ -6544,15 +6546,50 @@
       renderAdminTab("logs");
     }
 
+    function subscribeGiaphaRealtime() {
+      if (!supabaseClient) return;
+      if (giaphaRealtimeChannel) {
+        try { supabaseClient.removeChannel(giaphaRealtimeChannel); } catch (e) {}
+      }
+      giaphaRealtimeChannel = supabaseClient
+        .channel("giapha_state_realtime")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "giapha_state", filter: "id=eq.1" },
+          (payload) => {
+            const data = payload.new;
+            if (!data) return;
+            isApplyingRemoteUpdate = true;
+            try {
+              if (Array.isArray(data.members_json) && data.members_json.length > 0) membersData = data.members_json;
+              if (data.accounts_json) accountsConfig = data.accounts_json;
+              if (Array.isArray(data.logs_json)) systemLogs = data.logs_json;
+              persistLocalState();
+              renderTree(membersData);
+              renderDirectory();
+              if (clanMapInstance) renderClanMapMarkers();
+              showToast("🔄 Dữ liệu gia phả vừa được đồng bộ Realtime!");
+            } finally {
+              isApplyingRemoteUpdate = false;
+            }
+          }
+        )
+        .subscribe();
+    }
+
     function initSupabaseClient() {
       if (supabaseConfig.url && supabaseConfig.anonKey && window.supabase) {
-        try { supabaseClient = window.supabase.createClient(supabaseConfig.url, supabaseConfig.anonKey); }
-        catch (e) { supabaseClient = null; }
+        try {
+          supabaseClient = window.supabase.createClient(supabaseConfig.url, supabaseConfig.anonKey);
+          subscribeGiaphaRealtime();
+        } catch (e) {
+          supabaseClient = null;
+        }
       }
     }
 
     async function syncToSupabaseIfConfigured() {
-      if (!supabaseClient) return;
+      if (!supabaseClient || isApplyingRemoteUpdate) return;
       try {
         await supabaseClient.from("giapha_state").upsert({
           id: 1,
@@ -7547,43 +7584,103 @@
             "id": 1,
             "title": "1. Văn khấn Mùng 1 và Rằm hàng tháng (Lễ Sóc, Vọng)",
             "category": "Sóc Vọng hàng tháng",
-            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy ngài Đông Trù Tư mệnh Táo phủ Thần quân.\nCon kính lạy các ngài Thần linh, Thổ địa cai quản trong xứ này.\nCon kính lạy Tổ tiên nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày {{LUNAR}}, tín chủ con thành tâm sửa biện hương hoa, lễ vật, trà quả, thắp nén tâm hương dâng lên trước án.\n\nChúng con kính mời ngài Bản cảnh Thành hoàng chư vị Đại vương, ngài Bản xứ Thần linh Thổ địa, ngài Bản gia Táo quân, Ngũ phương, Long mạch, Tài thần, cùng liệt vị Tổ tiên nội ngoại họ TRẦN cúi xin thương xót tín chủ, giáng lâm trước án, chứng giám lòng thành, thụ hưởng lễ vật.\n\nPhù hộ độ trì cho gia đình chúng con toàn gia an lạc, mọi sự bình an, công việc hanh thông, vạn sự tốt lành, tâm đạo mở mang, sở cầu tất ứng, sở nguyện tòng tâm.\n\nChúng con lễ bạc tâm thành, trước án kính lễ, cúi xin được phù hộ độ trì.\n\nNam mô A di Đà Phật! (3 lần)"
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy ngài Bản cảnh Thành hoàng, Bản xứ Thổ địa, Bản gia Táo quân cùng chư vị Tôn thần.\nCon kính lạy Tổ khảo, Tổ tỷ, chư vị hương linh nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày {{LUNAR}}, nhân tiết Sóc (Vọng) hàng tháng, chúng con thành tâm sắm sửa hương hoa, lễ vật, trà quả, thắp nén tâm hương dâng lên trước án.\nKính mời chư vị Tôn thần cùng Tổ tiên nội ngoại họ TRẦN giáng lâm trước án, chứng giám lòng thành, thụ hưởng lễ vật, phù hộ độ trì cho con cháu trong tộc được bình an, mạnh khỏe, hòa thuận, hanh thông.\n\nNam mô A di Đà Phật! (3 lần)"
       },
       {
             "id": 2,
             "title": "2. Văn khấn Ông Công Ông Táo (23 tháng Chạp)",
             "category": "Lễ Tết Cổ Truyền",
-            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy ngài Đông Trù Tư mệnh Táo phủ Thần quân.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày 23 tháng Chạp ({{LUNAR}}), tín chủ chúng con thành tâm sắp sửa hương hoa phẩm vật, xiêm hài áo mũ, kính dâng tôn thần. Thắp nén tâm hương tín chủ con thành tâm kính bái.\n\nChúng con kính mời ngài Đông Trù Tư mệnh Táo phủ Thần quân hiển linh trước án hưởng thụ lễ vật. Cúi xin Tôn thần gia ân xá tội cho mọi lỗi lầm trong năm qua gia chủ chúng con sai phạm. Xin Tôn thần ban phước lộc, phù hộ toàn gia chúng con, trai gái, già trẻ sức khỏe dồi dào, an khang thịnh vượng, vạn sự tốt lành.\n\nChúng con lễ bạc tâm thành, kính lễ cầu xin, mong Tôn thần phù hộ độ trì.\n\nNam mô A di Đà Phật! (3 lần)"
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy ngài Đông Trù Tư mệnh Táo phủ Thần quân.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày 23 tháng Chạp ({{LUNAR}}), tín chủ chúng con thành tâm sắp sửa hương hoa, phẩm vật, xiêm hài áo mũ, cúng tiễn Tôn thần về chầu Thiên đình. Kính mong Tôn thần tâu trình điều lành, giáng phúc độ trì cho toàn gia và con cháu họ TRẦN năm mới an khang, thịnh vượng.\n\nNam mô A di Đà Phật! (3 lần)"
       },
       {
             "id": 3,
             "title": "3. Văn khấn Tất niên (Chiều 30 hoặc 29 Tết)",
             "category": "Lễ Tết Cổ Truyền",
-            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy ngài Kim niên Đương cai Thái tuế chí đức Tôn thần.\nCon kính lạy ngài Bản cảnh Thành hoàng chư vị Đại vương.\nCon kính lạy các ngài Ngũ phương, Ngũ thổ, Long mạch, Tài thần, Bản gia Táo quân cùng tất cả các vị Thần linh cai quản trong xứ này.\nCon kính lạy chư gia Cao tằng Tổ khảo, Cao tằng Tổ tỷ, tiên linh nội ngoại họ TRẦN.\n\nHôm nay là ngày {{LUNAR}}.\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nTrước án kính cẩn thưa trình: Đông tàn sắp hết, năm kiệt tháng cùng, xuân tiết gần kề, minh niên sắp tới. Hôm nay là ngày cuối năm, chúng con cùng toàn thể gia quyến sắm sanh phẩm vật, hương hoa, cơm canh thịnh soạn dâng lên trước án.\n\nCúi xin các ngài Tôn thần, cùng liệt vị Tổ tiên nội ngoại giáng lâm trước án, chứng giám lòng thành, thụ hưởng lễ vật. Phù hộ cho toàn thể gia đình chúng con bước sang năm mới được mạnh khỏe, bình an, vạn sự hanh thông, tai qua nạn khỏi, làm ăn phát đạt, gia đạo êm ấm.\n\nChúng con lễ bạc tâm thành, cúi xin chứng giám.\n\nNam mô A di Đà Phật! (3 lần)"
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy Tổ khảo, Tổ tỷ, chư vị hương linh nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày {{LUNAR}}, năm cũ sắp qua, năm mới sắp đến, chúng con thành tâm dâng lễ Tất niên, kính mời chư vị Tôn thần và Gia tiên về chứng giám, phù hộ cho con cháu tộc TRẦN sức khỏe, bình an, vạn sự cát tường.\n\nNam mô A di Đà Phật! (3 lần)"
       },
       {
             "id": 4,
             "title": "4a. Văn khấn Giao thừa (Ngoài trời)",
             "category": "Lễ Tết Cổ Truyền",
-            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Đức Đương lai hạ sinh Di Lặc Tôn Phật.\nCon kính lạy Đức Bồ tát Quán Thế Âm cứu nạn cứu khổ chúng sinh.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy ngài Cựu niên Đương cai Hành khiển, Cựu niên Thái tuế chí đức Tôn thần.\nCon kính lạy ngài Tân niên Đương cai Hành khiển, Tân niên Thái tuế chí đức Tôn thần.\nCon kính lạy ngài Bản cảnh Thành hoàng chư vị Đại vương, ngài Bản xứ Thần linh Thổ địa, Phúc đức chính thần.\n\nTín chủ (chúng) con là: {{HOST}}, ngụ tại: {{ADDR}}.\n\nNay phút Giao thừa vừa tới, năm cũ qua đi, năm mới bước sang ({{LUNAR}}). Chúng con thành tâm sửa biện hương hoa, lễ vật dâng lên trước án, kính tiễn quan Hành khiển năm cũ và nghênh đón quan Hành khiển năm mới.\n\nCúi xin các ngài giáng lâm trước án, chứng giám lòng thành, thụ hưởng lễ vật. Phù hộ độ trì cho gia đình chúng con một năm mới an khang thịnh vượng, sức khỏe dồi dào, vạn sự như ý, tài lộc hanh thông, tránh mọi điều dữ, gặp mọi điều lành.\n\nNam mô A di Đà Phật! (3 lần)"
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy ngài Cựu niên Đương cai Hành khiển, Tân niên Đương cai Hành khiển.\nCon kính lạy ngài Bản cảnh Thành hoàng chư vị Đại vương.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nNay giờ phút Giao thừa ({{LUNAR}}), tống cựu nghinh tân, chúng con thành tâm dâng hương lễ vật, kính tiễn quan Đương niên cũ và đón quan Đương niên mới giáng lâm, phù hộ cho con cháu họ TRẦN năm mới bình an, may mắn, làm ăn phát đạt.\n\nNam mô A di Đà Phật! (3 lần)"
       },
       {
             "id": 5,
             "title": "4b. Văn khấn Giao thừa (Trong nhà)",
             "category": "Lễ Tết Cổ Truyền",
-            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy ngài Kim niên Đương cai Thái tuế chí đức Tôn thần.\nCon kính lạy ngài Bản cảnh Thành hoàng chư vị Đại vương.\nCon kính lạy các ngài Ngũ phương, Ngũ thổ, Long mạch, Tài thần, Bản gia Táo quân cùng tất cả các vị Thần linh cai quản trong xứ này.\nCon kính lạy chư gia Cao tằng Tổ khảo, Cao tằng Tổ tỷ, tiên linh nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nNay phút Giao thừa vừa tới ({{LUNAR}}), năm cũ đã qua, năm mới đã tới, chúng con thành tâm dâng lễ đón mừng xuân mới, kính mời chư vị Tôn thần và Gia tiên về thụ hưởng, phù hộ cho con cháu năm mới bình an, thịnh vượng.\n\nChúng con lễ bạc tâm thành, cúi xin chứng giám.\n\nNam mô A di Đà Phật! (3 lần)"
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Bản gia Thổ công, Táo quân, Long mạch chư vị Tôn thần.\nCon kính lạy Tổ khảo, Tổ tỷ, chư vị hương linh nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay giờ Giao thừa ({{LUNAR}}), chúng con thiết lập hương án dâng lễ mừng năm mới. Kính mời Gia tiên nội ngoại họ TRẦN về sum vầy chứng giám, phù hộ cho con cháu trong tộc hòa thuận, hiếu kính, bình an vô sự.\n\nNam mô A di Đà Phật! (3 lần)"
       },
       {
             "id": 6,
             "title": "5. Văn khấn Mùng 1 Tết Nguyên Đán",
             "category": "Lễ Tết Cổ Truyền",
-            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Đức Đương lai hạ sinh Di Lặc Tôn Phật.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy ngài Bản cảnh Thành hoàng, Bản xứ Thổ địa, Bản gia Táo quân cùng chư vị Tôn thần.\nCon kính lạy Tổ khảo, Tổ tỷ, chư vị hương linh nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày mùng 1 tháng Giêng ({{LUNAR}}), là ngày Nguyên Đán đầu năm. Chúng con thành tâm sửa biện hương hoa, lễ vật, trà quả, mâm cơm đầu năm dâng lên trước án.\n\nNhân ngày năm mới, chúng con kính mời chư vị Tôn thần và liệt vị Tổ tiên nội ngoại giáng lâm trước án, chứng giám lòng thành, thụ hưởng lễ vật. Cầu xin các ngài phù hộ độ trì cho gia đình chúng con một năm mới mạnh khỏe, bình an, gia đạo hòa thuận, công danh sự nghiệp hanh thông, vạn sự cát tường như ý.\n\nChúng con lễ bạc tâm thành, trước án kính lễ, cúi xin được phù hộ độ trì.\n\nNam mô A di Đà Phật! (3 lần)"
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Đức Đương lai hạ sinh Di Lặc Tôn Phật.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy ngài Bản cảnh Thành hoàng, Bản xứ Thổ địa, Bản gia Táo quân cùng chư vị Tôn thần.\nCon kính lạy Tổ khảo, Tổ tỷ, chư vị hương linh nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày mùng 1 tháng Giêng ({{LUNAR}}), là ngày Nguyên Đán đầu năm. Chúng con thành tâm sửa biện hương hoa, phẩm vật, trà quả, thắp nén tâm hương dâng lên trước án. Kính mời Gia tiên nội ngoại họ TRẦN giáng lâm chứng giám, thụ hưởng lễ vật, phù hộ cho con cháu năm mới mạnh khỏe, bình an, học hành tấn tới, công việc hanh thông.\n\nNam mô A di Đà Phật! (3 lần)"
       },
       {
             "id": 7,
             "title": "6. Văn khấn Rằm tháng Bảy (Lễ Vu Lan – Cúng Gia tiên)",
             "category": "Lễ Tiết Trong Năm",
-            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy ngài Bản cảnh Thành hoàng, Bản xứ Thổ địa, Bản gia Táo quân cùng chư vị Tôn thần.\nCon kính lạy Tổ khảo, Tổ tỷ, chư vị hương linh nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày Rằm tháng Bảy ({{LUNAR}}), gặp tiết Trung Nguyên – ngày Vu Lan báo hiếu. Tín chủ con thành tâm sửa biện hương hoa, lễ vật, cơm canh dâng lên trước án.\n\nCúi xin chư vị Tôn thần và liệt vị Tổ tiên nội ngoại giáng lâm linh sàng, chứng giám lòng thành, thụ hưởng lễ vật. Cầu cho chư vị hương linh tổ tiên được siêu sinh Tịnh độ, hưởng phước nơi cõi lành. Đồng thời phù hộ độ trì cho gia đình chúng con toàn gia mạnh khỏe, bình an, gia đạo thuận hòa, mọi sự tốt lành.\n\nChúng con lễ bạc tâm thành, cúi xin chứng giám.\n\nNam mô A di Đà Phật! (3 lần)"
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Đức Địa Tạng Vương Bồ Tát, Đức Mục Kiền Liên Tôn Giả.\nCon kính lạy Tổ khảo, Tổ tỷ, chư vị hương linh nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày Rằm tháng Bảy ({{LUNAR}}), nhân tiết Trung Nguyên – Lễ Vu Lan báo hiếu, chúng con thành tâm sắm sửa lễ vật dâng cúng Gia tiên. Nguyện cầu cho chư vị hương linh sớm siêu sinh Tịnh độ, phù hộ cho con cháu hiếu thuận, bình an.\n\nNam mô A di Đà Phật! (3 lần)"
+      },
+      {
+            "id": 8,
+            "title": "7. Văn khấn Giỗ Tổ Họ TRẦN (Thường niên / Xuân – Thu)",
+            "category": "Giỗ Kỵ & Tộc Họ",
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy Tiên Tổ, Khởi Tổ, Cao Tằng Tổ Khảo, Cao Tằng Tổ Tỷ, chư vị liệt tổ liệt tông Tộc TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày {{LUNAR}}, toàn thể con cháu các chi phái Tộc TRẦN vân tập về Từ đường dâng hương lễ vật nhân ngày Giỗ Tổ. Kính mong Tổ tiên chứng giám lòng thành hiếu kính, phù hộ độ trì cho con cháu đời đời hưng thịnh, đoàn kết, học hành thành đạt, gia đạo an khang.\n\nNam mô A di Đà Phật! (3 lần)"
+      },
+      {
+            "id": 9,
+            "title": "8. Văn khấn Tảo mộ / Tết Thanh minh",
+            "category": "Giỗ Kỵ & Tộc Họ",
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Hoàng thiên Hậu thổ, ngài Thổ địa, Long mạch chư vị Tôn thần nơi khu mộ.\nCon kính lạy hương linh Tổ tiên nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày {{LUNAR}}, nhân tiết Thanh minh, con cháu chúng con về tảo mộ, phát quang, bồi đắp phần mộ tổ tiên và dâng hương lễ vật. Kính xin chư vị Thần linh che chở cho mộ phần yên ổn, và kính mời Gia tiên chứng giám lòng thành của con cháu.\n\nNam mô A di Đà Phật! (3 lần)"
+      },
+      {
+            "id": 10,
+            "title": "9. Văn khấn Ngày Giỗ Thường (Cát kỵ)",
+            "category": "Giỗ Kỵ & Tộc Họ",
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy ngài Bản xứ Thổ địa, Bản gia Táo quân.\nCon kính lạy chân linh (ông/bà/cụ): ....................\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày {{LUNAR}}, nhân ngày chính kỵ, con cháu chúng con thành tâm sắm sửa lễ vật, cơm canh dâng cúng. Kính mời hương linh về chứng giám, thụ hưởng lễ vật, phù hộ cho con cháu bình an, mạnh khỏe.\n\nNam mô A di Đà Phật! (3 lần)"
+      },
+      {
+            "id": 11,
+            "title": "10. Văn khấn Rằm tháng Giêng (Tết Nguyên Tiêu)",
+            "category": "Lễ Tiết Trong Năm",
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy Tổ khảo, Tổ tỷ, chư vị hương linh nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày {{LUNAR}}, tiết Thượng Nguyên, chúng con thành tâm dâng hương, trà quả cầu bình an đầu năm. Kính mong chư vị Tôn thần và Gia tiên phù hộ cho cả năm hanh thông, mạnh khỏe, bình an.\n\nNam mô A di Đà Phật! (3 lần)"
+      },
+      {
+            "id": 12,
+            "title": "11. Văn khấn Tết Đoan Ngọ (Mùng 5 tháng 5)",
+            "category": "Lễ Tiết Trong Năm",
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy Tổ khảo, Tổ tỷ, chư vị hương linh nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày {{LUNAR}}, tiết Đoan Ngọ, chúng con thành tâm sắm sửa hoa quả, cơm rượu dâng cúng Tổ tiên. Kính mong Gia tiên phù hộ độ trì cho con cháu dồi dào sức khỏe, tiêu trừ bệnh tật, gặp nhiều may mắn.\n\nNam mô A di Đà Phật! (3 lần)"
+      },
+      {
+            "id": 13,
+            "title": "12. Văn khấn Tết Trung Thu (Rằm tháng 8)",
+            "category": "Lễ Tiết Trong Năm",
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy Tổ khảo, Tổ tỷ, chư vị hương linh nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày {{LUNAR}}, tiết Trung Thu đoàn viên, chúng con thành tâm dâng hương lễ vật, bánh trái kính mời Gia tiên về chung vui cùng con cháu, phù hộ cho gia đình êm ấm, con cháu ngoan ngoãn, học giỏi.\n\nNam mô A di Đà Phật! (3 lần)"
+      },
+      {
+            "id": 14,
+            "title": "13. Văn khấn Hóa vàng (Lễ tiễn Tổ tiên sau Tết)",
+            "category": "Lễ Tết Cổ Truyền",
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Tổ khảo, Tổ tỷ, chư vị hương linh nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày {{LUNAR}}, lễ Tết đã viên mãn, chúng con thành tâm dâng lễ tạ và hóa vàng tiễn Gia tiên trở về cõi âm. Kính xin Tổ tiên chứng giám, phù hộ cho con cháu năm mới thuận buồm xuôi gió, bình an.\n\nNam mô A di Đà Phật! (3 lần)"
+      },
+      {
+            "id": 15,
+            "title": "14. Văn khấn Cúng Động thổ / Sửa chữa Từ đường",
+            "category": "Xây Dựng & Đời Sống",
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Hoàng thiên Hậu thổ, ngài Bản xứ Thần linh, Thổ địa, Long mạch.\nCon kính lạy Tổ tiên nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày {{LUNAR}}, chúng con chọn được ngày lành tháng tốt xin phép khởi công động thổ / tu sửa công trình tại {{ADDR}}. Kính xin chư vị Thần linh và Tổ tiên phù hộ cho công việc thi công an toàn, thuận lợi, sớm hoàn thành viên mãn.\n\nNam mô A di Đà Phật! (3 lần)"
+      },
+      {
+            "id": 16,
+            "title": "15. Văn khấn Lễ Nhập trạch / Về nhà mới",
+            "category": "Xây Dựng & Đời Sống",
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy các ngài Thần linh cai quản khu vực này.\nCon kính lạy Tổ tiên nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày {{LUNAR}}, gia đình chúng con làm lễ Nhập trạch dọn về nơi ở mới. Kính xin chư vị Thần linh chấp thuận cho gia đình an cư lạc nghiệp, và kính mời Gia tiên về an tọa, phù hộ cho gia đạo bình an, thịnh vượng.\n\nNam mô A di Đà Phật! (3 lần)"
+      },
+      {
+            "id": 17,
+            "title": "16. Văn khấn Lễ Bái yết Tổ tiên (Cưới hỏi / Hỷ sự)",
+            "category": "Hỷ Sự & Gia Đạo",
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Tổ khảo, Tổ tỷ, chư vị hương linh nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày {{LUNAR}}, nhân ngày đại hỷ của con cháu trong họ, chúng con thành tâm dâng hương, trầu cau, lễ vật cáo yết Tổ tiên. Kính mong Tổ tiên chứng giám, phù hộ cho đôi tân lang – tân nương trăm năm hạnh phúc, gia đình hòa thuận, con cháu đầy đàn.\n\nNam mô A di Đà Phật! (3 lần)"
       }
 ];
 
