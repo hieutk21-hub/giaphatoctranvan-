@@ -2122,7 +2122,7 @@
     <div class="ritual-container">
       <div class="ritual-inner">
         <div class="ritual-subtabs">
-          <button class="ritual-sub-btn active" id="rSubPrayers" onclick="switchRitualSubTab('prayers')">📜 16 Mẫu Văn Khấn Tộc Họ</button>
+          <button class="ritual-sub-btn active" id="rSubPrayers" onclick="switchRitualSubTab('prayers')">📜 7 Mẫu Văn Khấn Tộc Họ</button>
           <button class="ritual-sub-btn" id="rSubCalendar" onclick="switchRitualSubTab('calendar')">📅 Chuyển Đổi Lịch Âm Dương & Can Chi</button>
           <button class="ritual-sub-btn" id="rSubAnniv" onclick="switchRitualSubTab('anniv')">🕯️ Lịch Giỗ Kỵ & Lễ Tộc TRẦN</button>
         </div>
@@ -7543,23 +7543,49 @@
     }
 
     const PRAYERS_DATA = [
-      { id: 1, title: "1. Văn khấn Cúng Rằm & Mồng Một (Gia tiên)", category: "Sóc Vọng hàng tháng", body: "Nam mô A Di Đà Phật! (3 lần)\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\nHôm nay là ngày {{LUNAR}}, thành tâm sửa biện hương hoa lễ vật kính dâng chư vị Tiên linh Tộc TRẦN chứng giám, phù hộ cho con cháu bình an, mạnh khỏe, vạn sự tốt lành.\n\nNam mô A Di Đà Phật! (3 lần)" },
-      { id: 2, title: "2. Văn khấn Thần Linh Thổ Công (Rằm & Mồng Một)", category: "Sóc Vọng hàng tháng", body: "Nam mô A Di Đà Phật! (3 lần)\n\nCon kính lạy ngài Đông Trù Tư mệnh Táo phủ Thần quân, ngài Bản gia Thổ địa Long Mạch Tôn thần.\nTín chủ con là: {{HOST}}, ngụ tại: {{ADDR}}.\nHôm nay là ngày {{LUNAR}}, kính mời chư vị Tôn thần thụ hưởng lễ vật, phù hộ gia đạo an khang.\n\nNam mô A Di Đà Phật! (3 lần)" },
-      { id: 3, title: "3. Văn khấn Cúng Giỗ Kỵ (Thường nhật / Kỵ nhật)", category: "Giỗ Kỵ dòng họ", body: "Nam mô A Di Đà Phật! (3 lần)\n\nHôm nay là ngày {{LUNAR}} — Chính ngày Kỵ nhật.\nTín chủ con là: {{HOST}}, ngụ tại: {{ADDR}}.\nThành tâm dâng hương hoa lễ vật tưởng nhớ công đức sinh thành dưỡng dục, cầu nguyện Tiên linh phù hộ độ trì cho con cháu Tộc TRẦN.\n\nNam mô A Di Đà Phật! (3 lần)" },
-      { id: 4, title: "4. Văn khấn Giỗ Tổ / Hiệp Kỵ tại Từ Đường Tộc TRẦN", category: "Giỗ Kỵ dòng họ", body: "Nam mô A Di Đà Phật! (3 lần)\n\nHôm nay là ngày {{LUNAR}}, tại {{ADDR}}, con cháu Tộc TRẦN do {{HOST}} đại diện thành tâm kính lễ Hiệp Kỵ / Giỗ Tổ, cầu chúc dòng họ hưng thịnh, con cháu hòa thuận.\n\nNam mô A Di Đà Phật! (3 lần)" },
-      { id: 5, title: "5. Văn khấn Lễ Chạp Mã / Tảo Mộ cuối năm", category: "Mộ phần & Tiết lễ", body: "Nam mô A Di Đà Phật! (3 lần)\n\nHôm nay là ngày {{LUNAR}}, tín chủ {{HOST}} cùng con cháu Tộc TRẦN ({{ADDR}}) làm lễ tảo mộ cuối năm, kính mời Tiên linh về đón Tết Nguyên Đán.\n\nNam mô A Di Đà Phật! (3 lần)" },
-      { id: 6, title: "6. Văn khấn Lễ Thanh Minh", category: "Mộ phần & Tiết lễ", body: "Nam mô A Di Đà Phật! (3 lần)\n\nNhân tiết Thanh Minh ngày {{LUNAR}}, {{HOST}} cùng con cháu ({{ADDR}}) kính viếng phần mộ Tổ tiên Tộc TRẦN.\n\nNam mô A Di Đà Phật! (3 lần)" },
-      { id: 7, title: "7. Văn khấn Cúng Ông Công Ông Táo (23 tháng Chạp)", category: "Lễ Tết Cổ Truyền", body: "Nam mô A Di Đà Phật! (3 lần)\n\nHôm nay là ngày {{LUNAR}}, tín chủ {{HOST}} ({{ADDR}}) kính tiễn ngài Đông Trù Tư mệnh Táo phủ Thần quân.\n\nNam mô A Di Đà Phật! (3 lần)" },
-      { id: 8, title: "8. Văn khấn Lễ Tất Niên", category: "Lễ Tết Cổ Truyền", body: "Nam mô A Di Đà Phật! (3 lần)\n\nChiều Tất Niên ngày {{LUNAR}}, {{HOST}} ({{ADDR}}) dâng lễ tạ ơn trời đất và Tổ tiên Tộc TRẦN.\n\nNam mô A Di Đà Phật! (3 lần)" },
-      { id: 9, title: "9. Văn khấn Giao Thừa Ngoài Trời", category: "Lễ Tết Cổ Truyền", body: "Nam mô A Di Đà Phật! (3 lần)\n\nPhút Giao Thừa {{LUNAR}}, tín chủ {{HOST}} ({{ADDR}}) nghênh đón tân niên.\n\nNam mô A Di Đà Phật! (3 lần)" },
-      { id: 10, title: "10. Văn khấn Giao Thừa Trong Nhà", category: "Lễ Tết Cổ Truyền", body: "Nam mô A Di Đà Phật! (3 lần)\n\nGiờ Giao Thừa {{LUNAR}}, {{HOST}} ({{ADDR}}) kính mời gia tiên Tộc TRẦN chứng giám.\n\nNam mô A Di Đà Phật! (3 lần)" },
-      { id: 11, title: "11. Văn khấn Mồng Một Tết Nguyên Đán", category: "Lễ Tết Cổ Truyền", body: "Nam mô A Di Đà Phật! (3 lần)\n\nMồng Một Tết {{LUNAR}}, {{HOST}} ({{ADDR}}) kính chúc năm mới bình an, thịnh vượng.\n\nNam mô A Di Đà Phật! (3 lần)" },
-      { id: 12, title: "12. Văn khấn Lễ Hóa Vàng", category: "Lễ Tết Cổ Truyền", body: "Nam mô A Di Đà Phật! (3 lần)\n\nNgày {{LUNAR}}, {{HOST}} ({{ADDR}}) làm lễ Tạ Tết và Hóa Vàng kính tiễn Tổ tiên.\n\nNam mô A Di Đà Phật! (3 lần)" },
-      { id: 13, title: "13. Văn khấn Rằm Tháng Giêng", category: "Lễ Tiết Trong Năm", body: "Nam mô A Di Đà Phật! (3 lần)\n\nRằm tháng Giêng {{LUNAR}}, {{HOST}} ({{ADDR}}) cầu bình an cả năm.\n\nNam mô A Di Đà Phật! (3 lần)" },
-      { id: 14, title: "14. Văn khấn Rằm Tháng Bảy (Vu Lan)", category: "Lễ Tiết Trong Năm", body: "Nam mô A Di Đà Phật! (3 lần)\n\nRằm tháng Bảy {{LUNAR}}, {{HOST}} ({{ADDR}}) báo hiếu cha mẹ, cầu siêu Tổ tiên.\n\nNam mô A Di Đà Phật! (3 lần)" },
-      { id: 15, title: "15. Văn khấn Tết Trung Thu", category: "Lễ Tiết Trong Năm", body: "Nam mô A Di Đà Phật! (3 lần)\n\nRằm tháng Tám {{LUNAR}}, {{HOST}} ({{ADDR}}) kính mời gia tiên sum vầy.\n\nNam mô A Di Đà Phật! (3 lần)" },
-      { id: 16, title: "16. Văn khấn Khai Trương / Nhập Trạch / Động Thổ", category: "Công việc & Gia sự", body: "Nam mô A Di Đà Phật! (3 lần)\n\nNgày lành tháng tốt {{LUNAR}}, {{HOST}} tại {{ADDR}} khởi sự hanh thông, cát tường.\n\nNam mô A Di Đà Phật! (3 lần)" }
-    ];
+      {
+            "id": 1,
+            "title": "1. Văn khấn Mùng 1 và Rằm hàng tháng (Lễ Sóc, Vọng)",
+            "category": "Sóc Vọng hàng tháng",
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy ngài Đông Trù Tư mệnh Táo phủ Thần quân.\nCon kính lạy các ngài Thần linh, Thổ địa cai quản trong xứ này.\nCon kính lạy Tổ tiên nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày {{LUNAR}}, tín chủ con thành tâm sửa biện hương hoa, lễ vật, trà quả, thắp nén tâm hương dâng lên trước án.\n\nChúng con kính mời ngài Bản cảnh Thành hoàng chư vị Đại vương, ngài Bản xứ Thần linh Thổ địa, ngài Bản gia Táo quân, Ngũ phương, Long mạch, Tài thần, cùng liệt vị Tổ tiên nội ngoại họ TRẦN cúi xin thương xót tín chủ, giáng lâm trước án, chứng giám lòng thành, thụ hưởng lễ vật.\n\nPhù hộ độ trì cho gia đình chúng con toàn gia an lạc, mọi sự bình an, công việc hanh thông, vạn sự tốt lành, tâm đạo mở mang, sở cầu tất ứng, sở nguyện tòng tâm.\n\nChúng con lễ bạc tâm thành, trước án kính lễ, cúi xin được phù hộ độ trì.\n\nNam mô A di Đà Phật! (3 lần)"
+      },
+      {
+            "id": 2,
+            "title": "2. Văn khấn Ông Công Ông Táo (23 tháng Chạp)",
+            "category": "Lễ Tết Cổ Truyền",
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy ngài Đông Trù Tư mệnh Táo phủ Thần quân.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày 23 tháng Chạp ({{LUNAR}}), tín chủ chúng con thành tâm sắp sửa hương hoa phẩm vật, xiêm hài áo mũ, kính dâng tôn thần. Thắp nén tâm hương tín chủ con thành tâm kính bái.\n\nChúng con kính mời ngài Đông Trù Tư mệnh Táo phủ Thần quân hiển linh trước án hưởng thụ lễ vật. Cúi xin Tôn thần gia ân xá tội cho mọi lỗi lầm trong năm qua gia chủ chúng con sai phạm. Xin Tôn thần ban phước lộc, phù hộ toàn gia chúng con, trai gái, già trẻ sức khỏe dồi dào, an khang thịnh vượng, vạn sự tốt lành.\n\nChúng con lễ bạc tâm thành, kính lễ cầu xin, mong Tôn thần phù hộ độ trì.\n\nNam mô A di Đà Phật! (3 lần)"
+      },
+      {
+            "id": 3,
+            "title": "3. Văn khấn Tất niên (Chiều 30 hoặc 29 Tết)",
+            "category": "Lễ Tết Cổ Truyền",
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy ngài Kim niên Đương cai Thái tuế chí đức Tôn thần.\nCon kính lạy ngài Bản cảnh Thành hoàng chư vị Đại vương.\nCon kính lạy các ngài Ngũ phương, Ngũ thổ, Long mạch, Tài thần, Bản gia Táo quân cùng tất cả các vị Thần linh cai quản trong xứ này.\nCon kính lạy chư gia Cao tằng Tổ khảo, Cao tằng Tổ tỷ, tiên linh nội ngoại họ TRẦN.\n\nHôm nay là ngày {{LUNAR}}.\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nTrước án kính cẩn thưa trình: Đông tàn sắp hết, năm kiệt tháng cùng, xuân tiết gần kề, minh niên sắp tới. Hôm nay là ngày cuối năm, chúng con cùng toàn thể gia quyến sắm sanh phẩm vật, hương hoa, cơm canh thịnh soạn dâng lên trước án.\n\nCúi xin các ngài Tôn thần, cùng liệt vị Tổ tiên nội ngoại giáng lâm trước án, chứng giám lòng thành, thụ hưởng lễ vật. Phù hộ cho toàn thể gia đình chúng con bước sang năm mới được mạnh khỏe, bình an, vạn sự hanh thông, tai qua nạn khỏi, làm ăn phát đạt, gia đạo êm ấm.\n\nChúng con lễ bạc tâm thành, cúi xin chứng giám.\n\nNam mô A di Đà Phật! (3 lần)"
+      },
+      {
+            "id": 4,
+            "title": "4a. Văn khấn Giao thừa (Ngoài trời)",
+            "category": "Lễ Tết Cổ Truyền",
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Đức Đương lai hạ sinh Di Lặc Tôn Phật.\nCon kính lạy Đức Bồ tát Quán Thế Âm cứu nạn cứu khổ chúng sinh.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy ngài Cựu niên Đương cai Hành khiển, Cựu niên Thái tuế chí đức Tôn thần.\nCon kính lạy ngài Tân niên Đương cai Hành khiển, Tân niên Thái tuế chí đức Tôn thần.\nCon kính lạy ngài Bản cảnh Thành hoàng chư vị Đại vương, ngài Bản xứ Thần linh Thổ địa, Phúc đức chính thần.\n\nTín chủ (chúng) con là: {{HOST}}, ngụ tại: {{ADDR}}.\n\nNay phút Giao thừa vừa tới, năm cũ qua đi, năm mới bước sang ({{LUNAR}}). Chúng con thành tâm sửa biện hương hoa, lễ vật dâng lên trước án, kính tiễn quan Hành khiển năm cũ và nghênh đón quan Hành khiển năm mới.\n\nCúi xin các ngài giáng lâm trước án, chứng giám lòng thành, thụ hưởng lễ vật. Phù hộ độ trì cho gia đình chúng con một năm mới an khang thịnh vượng, sức khỏe dồi dào, vạn sự như ý, tài lộc hanh thông, tránh mọi điều dữ, gặp mọi điều lành.\n\nNam mô A di Đà Phật! (3 lần)"
+      },
+      {
+            "id": 5,
+            "title": "4b. Văn khấn Giao thừa (Trong nhà)",
+            "category": "Lễ Tết Cổ Truyền",
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy ngài Kim niên Đương cai Thái tuế chí đức Tôn thần.\nCon kính lạy ngài Bản cảnh Thành hoàng chư vị Đại vương.\nCon kính lạy các ngài Ngũ phương, Ngũ thổ, Long mạch, Tài thần, Bản gia Táo quân cùng tất cả các vị Thần linh cai quản trong xứ này.\nCon kính lạy chư gia Cao tằng Tổ khảo, Cao tằng Tổ tỷ, tiên linh nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nNay phút Giao thừa vừa tới ({{LUNAR}}), năm cũ đã qua, năm mới đã tới, chúng con thành tâm dâng lễ đón mừng xuân mới, kính mời chư vị Tôn thần và Gia tiên về thụ hưởng, phù hộ cho con cháu năm mới bình an, thịnh vượng.\n\nChúng con lễ bạc tâm thành, cúi xin chứng giám.\n\nNam mô A di Đà Phật! (3 lần)"
+      },
+      {
+            "id": 6,
+            "title": "5. Văn khấn Mùng 1 Tết Nguyên Đán",
+            "category": "Lễ Tết Cổ Truyền",
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Đức Đương lai hạ sinh Di Lặc Tôn Phật.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy ngài Bản cảnh Thành hoàng, Bản xứ Thổ địa, Bản gia Táo quân cùng chư vị Tôn thần.\nCon kính lạy Tổ khảo, Tổ tỷ, chư vị hương linh nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày mùng 1 tháng Giêng ({{LUNAR}}), là ngày Nguyên Đán đầu năm. Chúng con thành tâm sửa biện hương hoa, lễ vật, trà quả, mâm cơm đầu năm dâng lên trước án.\n\nNhân ngày năm mới, chúng con kính mời chư vị Tôn thần và liệt vị Tổ tiên nội ngoại giáng lâm trước án, chứng giám lòng thành, thụ hưởng lễ vật. Cầu xin các ngài phù hộ độ trì cho gia đình chúng con một năm mới mạnh khỏe, bình an, gia đạo hòa thuận, công danh sự nghiệp hanh thông, vạn sự cát tường như ý.\n\nChúng con lễ bạc tâm thành, trước án kính lễ, cúi xin được phù hộ độ trì.\n\nNam mô A di Đà Phật! (3 lần)"
+      },
+      {
+            "id": 7,
+            "title": "6. Văn khấn Rằm tháng Bảy (Lễ Vu Lan – Cúng Gia tiên)",
+            "category": "Lễ Tiết Trong Năm",
+            "body": "Nam mô A di Đà Phật! (3 lần)\n\nCon kính lạy chín phương Trời, mười phương Chư Phật, Chư Phật mười phương.\nCon kính lạy Hoàng thiên Hậu thổ chư vị Tôn thần.\nCon kính lạy ngài Bản cảnh Thành hoàng, Bản xứ Thổ địa, Bản gia Táo quân cùng chư vị Tôn thần.\nCon kính lạy Tổ khảo, Tổ tỷ, chư vị hương linh nội ngoại họ TRẦN.\n\nTín chủ (chúng) con là: {{HOST}}\nNgụ tại: {{ADDR}}\n\nHôm nay là ngày Rằm tháng Bảy ({{LUNAR}}), gặp tiết Trung Nguyên – ngày Vu Lan báo hiếu. Tín chủ con thành tâm sửa biện hương hoa, lễ vật, cơm canh dâng lên trước án.\n\nCúi xin chư vị Tôn thần và liệt vị Tổ tiên nội ngoại giáng lâm linh sàng, chứng giám lòng thành, thụ hưởng lễ vật. Cầu cho chư vị hương linh tổ tiên được siêu sinh Tịnh độ, hưởng phước nơi cõi lành. Đồng thời phù hộ độ trì cho gia đình chúng con toàn gia mạnh khỏe, bình an, gia đạo thuận hòa, mọi sự tốt lành.\n\nChúng con lễ bạc tâm thành, cúi xin chứng giám.\n\nNam mô A di Đà Phật! (3 lần)"
+      }
+];
 
     let activePrayerId = 1;
     let ritualInitialized = false;
@@ -7722,12 +7748,12 @@
 
       let events = membersData.filter(m => m.death_lunar && parseLunarDayMonth(m.death_lunar)).map(m => {
         const lm = parseLunarDayMonth(m.death_lunar);
-        return { id: m.id, isMember: true, title: m.full_name, subtitle: m.role || "", branch: m.branch || "Gốc", generation: m.generation || 1, lunarDay: lm.day, lunarMonth: lm.month, lunarText: m.death_lunar, prayerId: m.is_ancestor ? 4 : 3 };
+        return { id: m.id, isMember: true, title: m.full_name, subtitle: m.role || "", branch: m.branch || "Gốc", generation: m.generation || 1, lunarDay: lm.day, lunarMonth: lm.month, lunarText: m.death_lunar, prayerId: 1 };
       });
 
       events.push(
-        { id: "clan-chapma", isMember: false, title: "Lễ Chạp Mã / Tảo Mộ Tộc TRẦN", subtitle: "Toàn tộc sum họp", branch: "Gốc", generation: 0, lunarDay: 25, lunarMonth: 12, lunarText: "25/12 ÂL", prayerId: 5 },
-        { id: "clan-gioto", isMember: false, title: "Lễ Hiệp Kỵ / Giỗ Tổ đầu năm", subtitle: "Từ đường Tộc TRẦN", branch: "Gốc", generation: 0, lunarDay: 15, lunarMonth: 1, lunarText: "15/01 ÂL", prayerId: 4 }
+        { id: "clan-chapma", isMember: false, title: "Lễ Chạp Mã / Tảo Mộ Tộc TRẦN", subtitle: "Toàn tộc sum họp", branch: "Gốc", generation: 0, lunarDay: 25, lunarMonth: 12, lunarText: "25/12 ÂL", prayerId: 3 },
+        { id: "clan-gioto", isMember: false, title: "Lễ Hiệp Kỵ / Giỗ Tổ đầu năm", subtitle: "Từ đường Tộc TRẦN", branch: "Gốc", generation: 0, lunarDay: 15, lunarMonth: 1, lunarText: "15/01 ÂL", prayerId: 6 }
       );
 
       if (branchSel.value !== "all") events = events.filter(ev => ev.branch === branchSel.value);
